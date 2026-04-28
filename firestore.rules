@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // DroneDetection Validation
+    function isValidDetection(data) {
+      return data.keys().hasAll(['id', 'type', 'distance', 'bearing', 'timestamp']) &&
+             data.id is string && data.id.size() <= 64 &&
+             data.type is string && data.type.size() <= 64 &&
+             data.distance is number &&
+             data.bearing is number &&
+             data.timestamp is number;
+    }
+
+    // SystemState Validation
+    function isValidSystemState(data) {
+      return data.keys().hasAll(['isJamming', 'lastUpdated']) &&
+             data.isJamming is bool &&
+             data.lastUpdated is number;
+    }
+
+    // 1. Detections Collection
+    match /detections/{detectionId} {
+      // Allow read for authenticated users (or public for demo, but better auth)
+      allow read: if isSignedIn();
+      
+      // Allow create if valid
+      allow create: if isSignedIn() && isValidId(detectionId) && isValidDetection(incoming());
+      
+      // No updates or deletes for logs - logs are immutable
+      allow update, delete: if false;
+    }
+
+    // 2. System Status
+    match /system/status {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && isValidSystemState(incoming());
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SkyGuard: Elite Drone Monitoring System",
+  "description": "A high-precision, military-grade drone detection and situational awareness dashboard featuring a real-time sweep radar and tactical monitoring.",
+  "requestFramePermissions": ["geolocation", "usb"],
+  "majorCapabilities": ["Real-time Tactical Visualization", "Simulated Radar Sweep", "Proximity Alerts"]
+}

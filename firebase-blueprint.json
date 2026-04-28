@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "DroneDetection": {
+      "title": "Drone Detection",
+      "description": "Log of a drone sighted by the radar system.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "distance": { "type": "number" },
+        "bearing": { "type": "number" },
+        "altitude": { "type": "number" },
+        "speed": { "type": "number" },
+        "countryCode": { "type": "string" },
+        "origin": { "type": "string" },
+        "destination": { "type": "string" },
+        "timestamp": { "type": "number" }
+      },
+      "required": ["id", "type", "distance", "bearing", "timestamp"]
+    },
+    "SystemState": {
+      "title": "System State",
+      "description": "Global status of the SkyGuard system.",
+      "type": "object",
+      "properties": {
+        "isJamming": { "type": "boolean" },
+        "lastUpdated": { "type": "number" },
+        "operatorId": { "type": "string" }
+      },
+      "required": ["isJamming", "lastUpdated"]
+    }
+  },
+  "firestore": {
+    "/detections/{detectionId}": {
+      "schema": "DroneDetection",
+      "description": "Historical log of drone target sightings."
+    },
+    "/system/status": {
+      "schema": "SystemState",
+      "description": "Current status of the jammer and system toggles."
+    }
+  }
+}
